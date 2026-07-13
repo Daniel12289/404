@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#12101C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hichat">
+<meta name="description" content="A beautiful, private way to message the people you care about.">
+<title>Hichat — Connect Beautifully</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --ink:#12101C;
+  --ink-2:#1B1533;
+  --violet:#7C6FFF;
+  --violet-deep:#5A48E0;
+  --teal:#2DD4BF;
+  --coral:#FF7A59;
+  --cream:#F4F2FF;
+  --muted:#A79FC7;
+  --glass:rgba(255,255,255,0.07);
+  --glass-strong:rgba(255,255,255,0.12);
+  --white:#FFFFFF;
+  --gray-100:#F7F7FB;
+  --gray-200:#ECEAF6;
+  --gray-300:#DAD6EE;
+  --gray-400:#B9B3D6;
+  --gray-500:#8B84AC;
+  --gray-600:#5F5A7D;
+  --dark:#211D36;
+  --success:#2DD4BF;
+  --danger:#FF6B6B;
+  --sent-bg:linear-gradient(135deg,#7C6FFF,#5A48E0);
+  --received-bg:#FFFFFF;
+  --shadow-sm:0 2px 10px rgba(18,16,28,0.08);
+  --shadow:0 6px 20px rgba(18,16,28,0.10);
+  --shadow-lg:0 14px 40px rgba(18,16,28,0.16);
+  --shadow-xl:0 24px 70px rgba(18,16,28,0.35);
+  --radius-xs:8px; --radius-sm:12px; --radius:18px; --radius-lg:26px; --radius-xl:34px;
+  --transition:all .28s cubic-bezier(.4,0,.2,1);
+  --font-display:'Space Grotesk',sans-serif;
+  --font-body:'Plus Jakarta Sans',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:var(--font-body);background:var(--ink);color:var(--dark);overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+h1,h2,h3,.font-display{font-family:var(--font-display);}
+
+/* aurora backdrop */
+body{position:relative;}
+body::before,body::after{
+  content:'';position:fixed;border-radius:50%;filter:blur(70px);z-index:0;pointer-events:none;
+}
+body::before{width:60vmax;height:60vmax;background:radial-gradient(circle,rgba(124,111,255,.55),transparent 60%);top:-20vmax;left:-15vmax;animation:drift 18s ease-in-out infinite;}
+body::after{width:50vmax;height:50vmax;background:radial-gradient(circle,rgba(45,212,191,.35),transparent 60%);bottom:-18vmax;right:-15vmax;animation:drift 22s ease-in-out infinite reverse;}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(4vmax,3vmax) scale(1.08);}}
+body{background:linear-gradient(160deg,#0F0B1E 0%,#1B1533 55%,#241a4a 100%);}
+
+#app{height:100vh;width:100vw;max-width:430px;margin:0 auto;position:relative;background:var(--gray-100);overflow:hidden;box-shadow:var(--shadow-xl);z-index:1;}
+@media (min-width:431px){body{display:flex;align-items:center;justify-content:center;padding:20px;}#app{height:92vh;border-radius:var(--radius-xl);border:1px solid rgba(255,255,255,0.12);}}
+
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--gray-100);display:none;flex-direction:column;overflow:hidden;animation:screenIn .4s cubic-bezier(.4,0,.2,1);}
+.screen.active{display:flex;z-index:10;}
+@keyframes screenIn{from{transform:translateX(30px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0deg);}33%{transform:translateY(-10px) rotate(1deg);}66%{transform:translateY(5px) rotate(-1deg);}}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(124,111,255,.4);}50%{transform:scale(1.05);box-shadow:0 0 0 18px rgba(124,111,255,0);}}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@keyframes fadeInScale{from{transform:scale(.92);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+/* ============ SPLASH ============ */
+#splash-screen{background:linear-gradient(160deg,#0F0B1E,#1B1533 55%,#3A2B78);justify-content:center;align-items:center;z-index:100;position:relative;overflow:hidden;}
+.splash-content{text-align:center;color:var(--white);position:relative;z-index:1;}
+.splash-logo{width:96px;height:96px;background:var(--glass-strong);backdrop-filter:blur(14px);border-radius:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 22px;animation:pulse 2.2s infinite;border:1px solid rgba(255,255,255,.25);}
+.splash-logo i{font-size:44px;background:linear-gradient(135deg,var(--violet),var(--teal));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.splash-title{font-family:var(--font-display);font-size:34px;font-weight:700;letter-spacing:-.5px;}
+.splash-subtitle{font-size:14px;opacity:.75;margin-bottom:36px;font-weight:300;letter-spacing:.3px;}
+.splash-loader{display:flex;gap:8px;justify-content:center;}
+.splash-dot{width:8px;height:8px;background:var(--teal);border-radius:50%;animation:bounce 1.4s ease-in-out infinite;}
+.splash-dot:nth-child(2){animation-delay:.2s;background:var(--violet);}
+.splash-dot:nth-child(3){animation-delay:.4s;background:var(--coral);}
+@keyframes bounce{0%,80%,100%{transform:scale(.3);opacity:.5;}40%{transform:scale(1);opacity:1;}}
+
+/* ============ AUTH ============ */
+.auth-container{flex:1;overflow-y:auto;padding:32px 24px 40px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#0F0B1E 0%,#1B1533 100%);color:var(--cream);}
+.auth-header{text-align:center;margin-bottom:30px;}
+.auth-logo{width:68px;height:68px;background:var(--glass-strong);border:1px solid rgba(255,255,255,.2);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:var(--shadow);}
+.auth-logo i{font-size:30px;background:linear-gradient(135deg,var(--violet),var(--teal));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.auth-title{font-family:var(--font-display);font-size:26px;font-weight:700;color:var(--white);letter-spacing:-.3px;}
+.auth-subtitle{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.5;}
+.input-wrapper{width:100%;max-width:380px;margin-bottom:16px;}
+.input-label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.6px;}
+.input-field{width:100%;padding:15px 18px;border:1.5px solid rgba(255,255,255,.14);border-radius:var(--radius);font-size:15px;font-family:inherit;background:var(--glass);color:var(--white);transition:var(--transition);outline:none;}
+.input-field:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,111,255,.18);background:rgba(255,255,255,.1);}
+.input-field::placeholder{color:var(--gray-500);}
+.phone-group{display:flex;gap:10px;}
+.country-select{width:120px;flex-shrink:0;padding:15px 10px;border:1.5px solid rgba(255,255,255,.14);border-radius:var(--radius);font-size:14px;font-family:inherit;background:var(--glass);color:var(--white);cursor:pointer;outline:none;}
+.country-select option{color:#111;}
+.btn{width:100%;max-width:380px;padding:16px 24px;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;cursor:pointer;transition:var(--transition);display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;letter-spacing:.2px;}
+.btn-primary{background:linear-gradient(135deg,var(--violet),var(--violet-deep));color:#fff;box-shadow:0 10px 26px rgba(124,111,255,.35);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(124,111,255,.45);}
+.btn-primary:active{transform:translateY(0);}
+.btn-outline{background:var(--glass);color:var(--cream);border:1.5px solid rgba(255,255,255,.18);}
+.btn-outline:hover{background:var(--glass-strong);}
+.btn-outline.on-light{background:var(--white);color:var(--dark);border-color:var(--gray-200);}
+.btn-outline.on-light:hover{background:var(--gray-100);}
+.auth-link{margin-top:18px;font-size:13.5px;color:var(--muted);text-align:center;}
+.auth-link a{color:var(--teal);font-weight:700;text-decoration:none;}
+.back-button{width:40px;height:40px;border:none;background:var(--glass);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;color:var(--cream);transition:var(--transition);margin-bottom:16px;align-self:flex-start;}
+.back-button:hover{background:var(--glass-strong);transform:scale(1.05);}
+.back-button.on-light{background:var(--gray-100);color:var(--dark);}
+.back-button.on-light:hover{background:var(--gray-200);}
+
+.otp-container{display:flex;gap:9px;justify-content:center;margin:22px 0;}
+.otp-box{width:48px;height:56px;border:1.5px solid rgba(255,255,255,.16);border-radius:var(--radius-sm);text-align:center;font-size:22px;font-weight:700;outline:none;transition:var(--transition);font-family:inherit;color:var(--white);background:var(--glass);}
+.otp-box:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,111,255,.2);transform:translateY(-2px);}
+
+/* Profile / avatar */
+.avatar-upload{position:relative;width:112px;height:112px;margin:0 auto 28px;}
+.avatar-circle{width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,rgba(124,111,255,.25),rgba(45,212,191,.2));display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid rgba(255,255,255,.2);box-shadow:var(--shadow-lg);}
+.avatar-circle img{width:100%;height:100%;object-fit:cover;}
+.avatar-circle i{font-size:44px;color:var(--muted);}
+.avatar-edit{position:absolute;bottom:2px;right:2px;width:34px;height:34px;background:var(--violet);border:3px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:13px;transition:var(--transition);}
+.avatar-edit:hover{transform:scale(1.1);}
+
+/* ============ MAIN HEADER ============ */
+.main-header{padding:20px 22px 16px;background:linear-gradient(160deg,#0F0B1E,#241a4a);border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;z-index:10;}
+.header-greeting{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--white);letter-spacing:-.3px;}
+.header-greeting span{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:2px;font-family:var(--font-body);}
+.header-actions{display:flex;gap:8px;}
+.icon-btn{width:42px;height:42px;border:none;background:var(--glass);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;color:var(--cream);transition:var(--transition);position:relative;}
+.icon-btn:hover{background:var(--glass-strong);transform:scale(1.05);}
+.icon-btn.on-light{background:var(--gray-100);color:var(--dark-light,var(--gray-600));}
+.icon-btn.on-light:hover{background:var(--gray-200);}
+.badge{position:absolute;top:-3px;right:-3px;background:var(--coral);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);}
+
+/* Install banner */
+.install-banner{display:none;margin:14px 16px 0;padding:12px 14px;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius);align-items:center;gap:12px;color:var(--cream);}
+.install-banner.show{display:flex;}
+.install-banner i{font-size:20px;color:var(--teal);}
+.install-banner .install-text{flex:1;font-size:12.5px;line-height:1.4;}
+.install-banner button{background:var(--violet);border:none;color:#fff;font-size:12px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;}
+.install-banner .dismiss{background:none;color:var(--muted);font-size:16px;padding:4px;}
+
+/* ============ CHAT LIST ============ */
+.chat-list-container{flex:1;overflow-y:auto;padding:12px 16px 90px;}
+.section-title{font-size:12px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:1px;margin:16px 0 12px;padding:0 8px;}
+.chat-card{display:flex;align-items:center;padding:13px 14px;cursor:pointer;border-radius:var(--radius);transition:var(--transition);margin-bottom:4px;background:var(--white);border:1px solid transparent;animation:fadeInScale .3s ease;}
+.chat-card:hover{background:var(--gray-100);border-color:var(--gray-200);transform:translateX(4px);}
+.chat-card:active{transform:scale(.98);}
+.chat-avatar-wrapper{position:relative;margin-right:14px;flex-shrink:0;}
+.chat-avatar-img{width:54px;height:54px;border-radius:17px;object-fit:cover;box-shadow:var(--shadow-sm);}
+.online-dot{position:absolute;bottom:1px;right:1px;width:13px;height:13px;background:var(--success);border:3px solid var(--white);border-radius:50%;}
+.online-dot.offline{background:var(--gray-400);}
+.chat-card-info{flex:1;min-width:0;}
+.chat-card-name{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.chat-card-name span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.chat-card-time{font-size:11px;color:var(--gray-500);font-weight:500;flex-shrink:0;}
+.chat-card-preview{font-size:13px;color:var(--gray-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;}
+.unread-count{background:linear-gradient(135deg,var(--violet),var(--violet-deep));color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 7px;box-shadow:0 4px 10px rgba(124,111,255,.3);flex-shrink:0;}
+
+/* Bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border-top:1px solid var(--gray-200);padding:10px 20px 20px;display:flex;justify-content:space-around;z-index:100;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;cursor:pointer;color:var(--gray-400);font-size:10.5px;font-weight:600;transition:var(--transition);padding:8px 18px;border-radius:var(--radius);font-family:inherit;}
+.nav-item i{font-size:20px;transition:var(--transition);}
+.nav-item.active{color:var(--violet-deep);background:rgba(124,111,255,.1);}
+.nav-item:hover{color:var(--violet-deep);}
+
+.fab{position:fixed;bottom:98px;right:22px;width:58px;height:58px;background:linear-gradient(135deg,var(--violet),var(--violet-deep));border:none;border-radius:20px;color:#fff;font-size:21px;cursor:pointer;box-shadow:0 10px 26px rgba(124,111,255,.4);display:flex;align-items:center;justify-content:center;transition:var(--transition);z-index:50;animation:pulse 2.4s infinite;}
+.fab:hover{transform:scale(1.08) rotate(90deg);border-radius:50%;}
+
+/* ============ CHAT SCREEN ============ */
+#chat-screen{background:#EFEDF9;}
+.chat-wallpaper{position:absolute;top:0;left:0;width:100%;height:100%;opacity:.06;pointer-events:none;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="40" cy="40" r="30" fill="%237C6FFF"/><circle cx="160" cy="80" r="20" fill="%232DD4BF"/><circle cx="80" cy="150" r="25" fill="%23FF7A59"/><circle cx="150" cy="160" r="15" fill="%237C6FFF"/></svg>') repeat;}
+.chat-header-bar{padding:13px 15px;background:rgba(255,255,255,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--gray-200);display:flex;align-items:center;gap:10px;z-index:10;}
+.chat-header-info{flex:1;display:flex;align-items:center;gap:11px;cursor:pointer;min-width:0;}
+.chat-header-avatar{width:40px;height:40px;border-radius:13px;object-fit:cover;flex-shrink:0;}
+.chat-header-name{font-size:15.5px;font-weight:700;color:var(--dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.chat-header-status{font-size:11.5px;color:var(--success);font-weight:500;}
+.chat-header-status.offline{color:var(--gray-500);}
+.chat-header-actions{display:flex;gap:2px;flex-shrink:0;}
+
+.messages-container{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:4px;}
+.message-bubble{max-width:78%;padding:11px 15px;border-radius:19px;font-size:14px;line-height:1.48;position:relative;animation:messageIn .3s cubic-bezier(.4,0,.2,1);word-wrap:break-word;}
+@keyframes messageIn{from{transform:translateY(16px) scale(.92);opacity:0;}to{transform:translateY(0) scale(1);opacity:1;}}
+.message-bubble.sent{align-self:flex-end;background:var(--sent-bg);color:#fff;border-bottom-right-radius:6px;box-shadow:0 4px 14px rgba(124,111,255,.25);}
+.message-bubble.received{align-self:flex-start;background:var(--received-bg);color:var(--dark);border-bottom-left-radius:6px;box-shadow:var(--shadow-sm);}
+.message-image{padding:4px;max-width:240px;}
+.message-image img{width:100%;border-radius:12px;cursor:pointer;display:block;}
+.message-voice{display:flex;align-items:center;gap:10px;min-width:180px;}
+.voice-play{width:36px;height:36px;background:rgba(255,255,255,.3);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:13px;flex-shrink:0;}
+.message-bubble.received .voice-play{background:var(--violet);color:#fff;}
+.voice-waveform{flex:1;display:flex;align-items:center;gap:3px;height:28px;}
+.voice-bar{width:3px;background:rgba(255,255,255,.7);border-radius:2px;transition:transform .1s;}
+.message-bubble.received .voice-bar{background:var(--gray-400);}
+.voice-bar.playing{animation:wave .8s ease-in-out infinite;}
+.voice-bar:nth-child(1){height:8px;}.voice-bar:nth-child(2){height:16px;animation-delay:.1s;}.voice-bar:nth-child(3){height:10px;animation-delay:.2s;}.voice-bar:nth-child(4){height:20px;animation-delay:.3s;}.voice-bar:nth-child(5){height:12px;animation-delay:.4s;}.voice-bar:nth-child(6){height:18px;animation-delay:.5s;}.voice-bar:nth-child(7){height:9px;animation-delay:.6s;}.voice-bar:nth-child(8){height:15px;animation-delay:.7s;}
+@keyframes wave{0%,100%{transform:scaleY(.4);}50%{transform:scaleY(1);}}
+.message-time-row{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:3px;font-size:10.5px;}
+.message-bubble.received .message-time-row{color:var(--gray-500);}
+.message-bubble.sent .message-time-row{color:rgba(255,255,255,.8);}
+.message-status i{font-size:13px;}
+.message-status.sent-status i{color:rgba(255,255,255,.7);}
+.message-status.delivered i{color:rgba(255,255,255,.9);}
+.message-status.read i{color:#34D9FF;}
+.date-divider{text-align:center;margin:18px 0;}
+.date-divider span{background:rgba(255,255,255,.92);padding:6px 15px;border-radius:20px;font-size:11.5px;font-weight:600;color:var(--gray-500);box-shadow:var(--shadow-sm);}
+.typing-indicator{align-self:flex-start;background:var(--white);padding:13px 17px;border-radius:19px;border-bottom-left-radius:6px;display:flex;gap:4px;align-items:center;margin:0 16px 8px;}
+.typing-dot{width:7px;height:7px;background:var(--gray-400);border-radius:50%;animation:typingBounce 1.4s ease-in-out infinite;}
+.typing-dot:nth-child(2){animation-delay:.2s;}.typing-dot:nth-child(3){animation-delay:.4s;}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-7px);}}
+
+.chat-input-bar{padding:10px 14px;background:rgba(255,255,255,.96);backdrop-filter:blur(20px);border-top:1px solid var(--gray-200);}
+.input-row{display:flex;align-items:center;gap:6px;background:var(--gray-100);border-radius:26px;padding:5px 6px 5px 16px;transition:var(--transition);border:1.5px solid transparent;}
+.input-row:focus-within{border-color:rgba(124,111,255,.3);background:var(--white);box-shadow:0 0 0 4px rgba(124,111,255,.1);}
+.input-action{width:36px;height:36px;border:none;background:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;color:var(--gray-500);transition:var(--transition);flex-shrink:0;}
+.input-action:hover{color:var(--violet-deep);background:rgba(124,111,255,.1);}
+.message-text-input{flex:1;border:none;background:none;padding:9px 4px;font-size:14.5px;font-family:inherit;outline:none;color:var(--dark);}
+.message-text-input::placeholder{color:var(--gray-400);}
+.send-message-btn{width:42px;height:42px;border:none;background:linear-gradient(135deg,var(--violet),var(--violet-deep));border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;color:#fff;transition:var(--transition);flex-shrink:0;box-shadow:0 4px 12px rgba(124,111,255,.3);}
+.send-message-btn:hover{transform:scale(1.05);}
+.send-message-btn.mic{background:linear-gradient(135deg,var(--coral),#e85f3f);}
+.send-message-btn.mic.recording{animation:recPulseBtn 1s infinite;}
+@keyframes recPulseBtn{0%{box-shadow:0 0 0 0 rgba(255,122,89,.5);}70%{box-shadow:0 0 0 14px rgba(255,122,89,0);}100%{box-shadow:0 0 0 0 rgba(255,122,89,0);}}
+
+.attachment-sheet{position:absolute;bottom:78px;left:14px;right:14px;background:rgba(255,255,255,.98);backdrop-filter:blur(20px);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);padding:18px;display:none;z-index:50;animation:slideUp .3s ease;border:1px solid var(--gray-100);}
+.attachment-sheet.active{display:block;}
+.attachment-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.attachment-option{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;padding:10px;border-radius:var(--radius);transition:var(--transition);font-family:inherit;}
+.attachment-option:hover{background:var(--gray-100);}
+.attachment-icon-circle{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;transition:var(--transition);}
+.attachment-icon-circle.camera{background:linear-gradient(135deg,#FF7A59,#FF9F7A);}
+.attachment-icon-circle.gallery{background:linear-gradient(135deg,#7C6FFF,#5A48E0);}
+.attachment-icon-circle.document{background:linear-gradient(135deg,#74B9FF,#0984E3);}
+.attachment-icon-circle.location{background:linear-gradient(135deg,#2DD4BF,#17A398);}
+.attachment-option span{font-size:11px;color:var(--gray-600);font-weight:600;}
+
+.recording-overlay{position:absolute;bottom:118px;left:50%;transform:translateX(-50%);background:rgba(18,16,28,.96);backdrop-filter:blur(10px);border-radius:var(--radius-lg);padding:18px 28px;display:none;align-items:center;gap:14px;z-index:50;animation:slideUp .3s ease;}
+.recording-overlay.active{display:flex;}
+.recording-pulse{width:11px;height:11px;background:var(--danger);border-radius:50%;animation:recordingPulse 1s infinite;}
+@keyframes recordingPulse{0%{box-shadow:0 0 0 0 rgba(255,107,107,.7);}70%{box-shadow:0 0 0 14px rgba(255,107,107,0);}100%{box-shadow:0 0 0 0 rgba(255,107,107,0);}}
+.recording-time{color:#fff;font-weight:700;font-size:15px;}
+.recording-hint{color:rgba(255,255,255,.55);font-size:11.5px;}
+.recording-cancel{background:none;border:none;color:var(--coral);font-weight:700;font-size:13px;cursor:pointer;}
+
+.emoji-picker{position:absolute;bottom:78px;left:14px;right:14px;background:rgba(255,255,255,.98);backdrop-filter:blur(20px);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);padding:15px;display:none;z-index:50;max-height:230px;overflow-y:auto;animation:slideUp .3s ease;}
+.emoji-picker.active{display:block;}
+.emoji-grid-layout{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;}
+.emoji-item{background:none;border:none;font-size:22px;cursor:pointer;padding:6px;border-radius:8px;transition:var(--transition);}
+.emoji-item:hover{background:var(--gray-100);transform:scale(1.25);}
+
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,11,30,.6);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;}
+.modal-overlay.active{display:flex;}
+.modal-card{background:var(--white);border-radius:var(--radius-xl);padding:28px;width:90%;max-width:400px;animation:fadeInScale .3s ease;box-shadow:var(--shadow-xl);max-height:85vh;overflow-y:auto;}
+.modal-title{font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:6px;color:var(--dark);}
+.modal-subtitle{font-size:13.5px;color:var(--gray-500);margin-bottom:22px;line-height:1.5;}
+
+.toast-container{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:90%;max-width:390px;align-items:center;}
+.toast{background:var(--ink);color:#fff;padding:13px 22px;border-radius:var(--radius);font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);animation:toastIn .4s ease,toastOut .4s ease 2.5s forwards;max-width:350px;text-align:center;pointer-events:auto;}
+@keyframes toastIn{from{transform:translateY(-16px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@keyframes toastOut{from{transform:translateY(0);opacity:1;}to{transform:translateY(-16px);opacity:0;}}
+
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 36px;text-align:center;}
+.empty-state-icon{width:92px;height:92px;background:rgba(124,111,255,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:22px;font-size:36px;color:var(--violet-deep);animation:float 4s ease-in-out infinite;}
+.empty-state h3{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--dark);margin-bottom:8px;}
+.empty-state p{font-size:13.5px;color:var(--gray-500);line-height:1.6;max-width:270px;}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:4px;}
+
+/* Settings / privacy list */
+.settings-section{margin:10px 16px 4px;}
+.settings-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid var(--gray-100);gap:12px;}
+.settings-row:last-child{border-bottom:none;}
+.settings-row-label{font-size:14px;font-weight:600;color:var(--dark);}
+.settings-row-desc{font-size:12px;color:var(--gray-500);margin-top:2px;}
+.toggle-switch{position:relative;width:46px;height:26px;flex-shrink:0;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:var(--gray-300);border-radius:26px;transition:var(--transition);}
+.toggle-slider::before{content:'';position:absolute;height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:var(--transition);box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.toggle-switch input:checked + .toggle-slider{background:linear-gradient(135deg,var(--violet),var(--violet-deep));}
+.toggle-switch input:checked + .toggle-slider::before{transform:translateX(20px);}
+.profile-field-row{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--gray-100);}
+.profile-field-row i{width:20px;text-align:center;color:var(--violet-deep);font-size:16px;}
+.profile-field-row .field-label{font-size:11px;color:var(--gray-500);text-transform:uppercase;letter-spacing:.4px;font-weight:600;}
+.profile-field-row .field-value{font-size:14.5px;color:var(--dark);font-weight:600;margin-top:2px;}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;background:rgba(45,212,191,.12);color:#17A398;font-size:11.5px;font-weight:700;}
+.status-pill i{font-size:8px;}
+
+/* Discover / requests */
+.discover-card{display:flex;align-items:center;padding:13px 14px;border-radius:var(--radius);margin-bottom:4px;background:var(--white);box-shadow:var(--shadow-sm);}
+.discover-card .chat-avatar-wrapper{margin-right:14px;flex-shrink:0;}
+.discover-card-info{flex:1;min-width:0;}
+.discover-card-name{font-size:14.5px;font-weight:700;color:var(--dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.discover-card-bio{font-size:12px;color:var(--gray-500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;}
+.req-btn{border:none;border-radius:12px;font-size:12px;font-weight:700;padding:9px 14px;cursor:pointer;transition:var(--transition);white-space:nowrap;flex-shrink:0;font-family:inherit;}
+.req-btn.add{background:linear-gradient(135deg,var(--violet),var(--violet-deep));color:#fff;box-shadow:0 4px 12px rgba(124,111,255,.3);}
+.req-btn.pending{background:var(--gray-200);color:var(--gray-600);}
+.req-btn.friends{background:rgba(45,212,191,.14);color:#17A398;}
+.req-actions{display:flex;gap:6px;flex-shrink:0;}
+.req-btn.accept{background:linear-gradient(135deg,var(--teal),#17A398);color:#fff;}
+.req-btn.decline{background:var(--gray-200);color:var(--gray-600);}
+
+/* Notifications */
+.notif-item{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:var(--radius);margin-bottom:4px;background:var(--white);box-shadow:var(--shadow-sm);position:relative;}
+.notif-item.unread{background:rgba(124,111,255,.06);}
+.notif-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;flex-shrink:0;}
+.notif-icon.request{background:linear-gradient(135deg,var(--violet),var(--violet-deep));}
+.notif-icon.accepted{background:linear-gradient(135deg,var(--teal),#17A398);}
+.notif-icon.message{background:linear-gradient(135deg,var(--coral),#e85f3f);}
+.notif-body{flex:1;min-width:0;}
+.notif-title{font-size:13.5px;font-weight:700;color:var(--dark);}
+.notif-desc{font-size:12px;color:var(--gray-500);margin-top:2px;}
+.notif-time{font-size:10.5px;color:var(--gray-400);margin-top:4px;}
+.notif-dot{width:8px;height:8px;background:var(--coral);border-radius:50%;position:absolute;top:14px;right:14px;}
+
+@media (max-width:380px){.chat-card{padding:11px;}.chat-avatar-img{width:48px;height:48px;border-radius:14px;}.message-bubble{max-width:85%;}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Splash -->
+  <div id="splash-screen" class="screen active">
+    <div class="splash-content">
+      <div class="splash-logo"><i class="fas fa-comments"></i></div>
+      <h1 class="splash-title">Hichat</h1>
+      <p class="splash-subtitle">Connect beautifully, privately</p>
+      <div class="splash-loader"><div class="splash-dot"></div><div class="splash-dot"></div><div class="splash-dot"></div></div>
+    </div>
+  </div>
+
+  <!-- Welcome -->
+  <div id="welcome-screen" class="screen">
+    <div class="auth-container" style="justify-content:center;">
+      <div class="auth-header">
+        <div class="auth-logo"><i class="fas fa-comments"></i></div>
+        <h1 class="auth-title">Welcome to Hichat</h1>
+        <p class="auth-subtitle">A beautiful, private way to stay close to the people who matter.</p>
+      </div>
+      <button class="btn btn-primary" onclick="navigateTo('login-screen')">Get Started <i class="fas fa-arrow-right"></i></button>
+      <p class="auth-link" style="margin-top:26px;"><i class="fas fa-shield-alt"></i> Your chats stay on your device and are never shared with third parties.</p>
+    </div>
+  </div>
+
+  <!-- Login -->
+  <div id="login-screen" class="screen">
+    <div class="auth-container">
+      <button class="back-button" onclick="navigateTo('welcome-screen')"><i class="fas fa-arrow-left"></i></button>
+      <div class="auth-header"><h1 class="auth-title">Sign In</h1><p class="auth-subtitle">Enter your phone number to continue</p></div>
+      <div class="input-wrapper phone-group">
+        <select class="country-select" id="country-code">
+          <option value="+234">🇳🇬 +234</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option>
+          <option value="+91">🇮🇳 +91</option><option value="+254">🇰🇪 +254</option><option value="+233">🇬🇭 +233</option>
+        </select>
+        <div class="input-wrapper" style="flex:1;"><label class="input-label">Phone Number</label>
+          <input type="tel" class="input-field" id="login-phone" placeholder="8012345678"></div>
+      </div>
+      <button class="btn btn-primary" onclick="handlePhoneLogin()"><i class="fas fa-paper-plane"></i> Send Code</button>
+      <p class="auth-link">New here? <a href="#" onclick="navigateTo('signup-screen')">Create account</a></p>
+    </div>
+  </div>
+
+  <!-- Signup -->
+  <div id="signup-screen" class="screen">
+    <div class="auth-container">
+      <button class="back-button" onclick="navigateTo('welcome-screen')"><i class="fas fa-arrow-left"></i></button>
+      <div class="auth-header"><h1 class="auth-title">Create Account</h1><p class="auth-subtitle">Join the conversation</p></div>
+      <div class="input-wrapper"><label class="input-label">Full Name</label><input type="text" class="input-field" id="signup-name" placeholder="Enter your full name"></div>
+      <div class="input-wrapper phone-group">
+        <select class="country-select" id="signup-country-code">
+          <option value="+234">🇳🇬 +234</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option><option value="+91">🇮🇳 +91</option>
+        </select>
+        <div class="input-wrapper" style="flex:1;"><label class="input-label">Phone Number</label><input type="tel" class="input-field" id="signup-phone" placeholder="8012345678"></div>
+      </div>
+      <button class="btn btn-primary" onclick="handleSignup()"><i class="fas fa-user-plus"></i> Create Account</button>
+      <p class="auth-link">Already have account? <a href="#" onclick="navigateTo('login-screen')">Sign in</a></p>
+    </div>
+  </div>
+
+  <!-- OTP -->
+  <div id="otp-screen" class="screen">
+    <div class="auth-container">
+      <button class="back-button" onclick="navigateTo('login-screen')"><i class="fas fa-arrow-left"></i></button>
+      <div class="auth-header"><h1 class="auth-title">Verify Code</h1><p class="auth-subtitle" id="otp-message">Enter the 6-digit code sent to your phone</p></div>
+      <div class="otp-container">
+        <input type="text" maxlength="1" class="otp-box" data-index="0" inputmode="numeric">
+        <input type="text" maxlength="1" class="otp-box" data-index="1" inputmode="numeric">
+        <input type="text" maxlength="1" class="otp-box" data-index="2" inputmode="numeric">
+        <input type="text" maxlength="1" class="otp-box" data-index="3" inputmode="numeric">
+        <input type="text" maxlength="1" class="otp-box" data-index="4" inputmode="numeric">
+        <input type="text" maxlength="1" class="otp-box" data-index="5" inputmode="numeric">
+      </div>
+      <p style="text-align:center;color:var(--muted);font-size:13.5px;margin-bottom:22px;">
+        Didn't get code? <button id="resend-btn" onclick="resendOTP()" style="background:none;border:none;color:var(--teal);font-weight:700;cursor:pointer;">Resend</button>
+        <span id="resend-timer"></span>
+      </p>
+      <button class="btn btn-primary" onclick="verifyOTP()"><i class="fas fa-check-circle"></i> Verify & Continue</button>
+      <p class="auth-link" style="margin-top:18px;"><i class="fas fa-lock"></i> You'll only need to do this once per device.</p>
+    </div>
+  </div>
+
+  <!-- Profile setup -->
+  <div id="profile-screen" class="screen">
+    <div class="auth-container">
+      <div class="auth-header"><h1 class="auth-title">Set Up Profile</h1><p class="auth-subtitle">Make it yours</p></div>
+      <div class="avatar-upload">
+        <div class="avatar-circle" id="photo-preview"><i class="fas fa-user"></i></div>
+        <button class="avatar-edit" onclick="document.getElementById('profile-photo-input').click()"><i class="fas fa-camera"></i></button>
+        <input type="file" id="profile-photo-input" accept="image/*" hidden onchange="handleProfilePhoto(event)">
+      </div>
+      <div class="input-wrapper"><label class="input-label">Full Name</label><input type="text" class="input-field" id="profile-fullname" placeholder="Enter your name"></div>
+      <div class="input-wrapper"><label class="input-label">About</label><input type="text" class="input-field" id="profile-bio" placeholder="Hey there! I'm using Hichat"></div>
+      <div class="input-wrapper"><label class="input-label">Email (optional)</label><input type="email" class="input-field" id="profile-email" placeholder="you@example.com"></div>
+      <button class="btn btn-primary" onclick="handleProfileSetup()"><i class="fas fa-rocket"></i> Complete Setup</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div id="main-screen" class="screen">
+    <header class="main-header">
+      <div><h2 class="header-greeting">Hichat<span>Stay connected</span></h2></div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openSearch()"><i class="fas fa-search"></i></button>
+        <button class="icon-btn" onclick="openNotifications()"><i class="fas fa-bell"></i><span class="badge" id="notif-badge" style="display:none;">0</span></button>
+        <button class="icon-btn" onclick="openProfile()"><i class="fas fa-user-circle"></i></button>
+      </div>
+    </header>
+    <div class="install-banner" id="install-banner">
+      <i class="fas fa-arrow-down"></i>
+      <div class="install-text">Install Hichat on your device for a faster, full-screen experience and message notifications.</div>
+      <button onclick="triggerInstall()">Install</button>
+      <button class="dismiss" onclick="dismissInstallBanner()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="chat-list-container" id="chat-list"></div>
+    <button class="fab" onclick="openDiscover()"><i class="fas fa-user-plus"></i></button>
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="switchTab('chats')"><i class="fas fa-comments"></i><span>Chats</span></button>
+      <button class="nav-item" onclick="switchTab('contacts')"><i class="fas fa-address-book"></i><span>Contacts</span></button>
+      <button class="nav-item" onclick="switchTab('profile')"><i class="fas fa-user-circle"></i><span>Profile</span></button>
+    </nav>
+  </div>
+
+  <!-- Chat -->
+  <div id="chat-screen" class="screen">
+    <div class="chat-wallpaper"></div>
+    <header class="chat-header-bar">
+      <button class="back-button on-light" style="margin:0;" onclick="closeChat()"><i class="fas fa-arrow-left"></i></button>
+      <div class="chat-header-info" onclick="openContactInfo()">
+        <img class="chat-header-avatar" id="chat-avatar" src="" alt="">
+        <div style="min-width:0;">
+          <div class="chat-header-name" id="chat-username"></div>
+          <div class="chat-header-status" id="chat-status">Online</div>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button class="icon-btn on-light" onclick="startAudioCall()"><i class="fas fa-phone"></i></button>
+        <button class="icon-btn on-light" onclick="startVideoCall()"><i class="fas fa-video"></i></button>
+      </div>
+    </header>
+    <div class="messages-container" id="chat-messages"></div>
+    <div class="typing-indicator" id="typing-indicator" style="display:none;"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>
+    <div class="chat-input-bar">
+      <div class="input-row">
+        <button class="input-action" onclick="toggleEmojiPicker()"><i class="far fa-smile"></i></button>
+        <button class="input-action" onclick="toggleAttachmentSheet()"><i class="fas fa-plus-circle"></i></button>
+        <input type="text" class="message-text-input" id="message-input" placeholder="Message..." onkeypress="handleMessageKeypress(event)" oninput="handleTyping()">
+        <button class="input-action" id="mic-btn" onmousedown="startVoiceRecording()" onmouseup="stopVoiceRecording()" ontouchstart="startVoiceRecording(event)" ontouchend="stopVoiceRecording(event)"><i class="fas fa-microphone"></i></button>
+        <button class="send-message-btn" id="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+    <div class="attachment-sheet" id="attachment-sheet">
+      <div class="attachment-grid">
+        <button class="attachment-option" onclick="selectImage()"><div class="attachment-icon-circle gallery"><i class="fas fa-image"></i></div><span>Gallery</span></button>
+        <button class="attachment-option" onclick="openCamera()"><div class="attachment-icon-circle camera"><i class="fas fa-camera"></i></div><span>Camera</span></button>
+        <button class="attachment-option" onclick="selectDocument()"><div class="attachment-icon-circle document"><i class="fas fa-file-alt"></i></div><span>Document</span></button>
+        <button class="attachment-option" onclick="shareLocation()"><div class="attachment-icon-circle location"><i class="fas fa-map-marker-alt"></i></div><span>Location</span></button>
+      </div>
+    </div>
+    <div class="recording-overlay" id="recording-overlay">
+      <div class="recording-pulse"></div>
+      <span class="recording-time" id="recording-time">00:00</span>
+      <span class="recording-hint">Release to send</span>
+      <button class="recording-cancel" onclick="cancelVoiceRecording()">Cancel</button>
+    </div>
+    <div class="emoji-picker" id="emoji-picker"><div class="emoji-grid-layout" id="emoji-grid"></div></div>
+    <input type="file" id="image-input" accept="image/*" hidden onchange="handleImageSelect(event)">
+    <input type="file" id="document-input" accept="*/*" hidden onchange="handleDocumentSelect(event)">
+  </div>
+
+  <!-- Contacts -->
+  <div id="contacts-screen" class="screen">
+    <header class="chat-header-bar">
+      <button class="back-button on-light" style="margin:0;" onclick="closeContacts()"><i class="fas fa-arrow-left"></i></button>
+      <h3 style="font-family:var(--font-display);font-size:17px;font-weight:700;">Contacts</h3>
+    </header>
+    <div style="padding:16px;"><button class="btn btn-outline on-light" onclick="openDiscover()"><i class="fas fa-user-plus"></i> Find People</button></div>
+    <div class="chat-list-container" id="contacts-list"></div>
+  </div>
+
+  <!-- My Profile -->
+  <div id="my-profile-screen" class="screen">
+    <header class="chat-header-bar">
+      <button class="back-button on-light" style="margin:0;" onclick="closeMyProfile()"><i class="fas fa-arrow-left"></i></button>
+      <h3 style="font-family:var(--font-display);font-size:17px;font-weight:700;">My Profile</h3>
+      <div style="flex:1;"></div>
+      <button class="icon-btn on-light" onclick="openEditProfile()"><i class="fas fa-pen"></i></button>
+    </header>
+    <div class="auth-container" style="background:var(--gray-100);color:var(--dark);padding-top:26px;">
+      <div class="avatar-upload">
+        <div class="avatar-circle"><img id="my-profile-img" src="" alt=""></div>
+        <button class="avatar-edit" onclick="document.getElementById('my-profile-photo-input').click()"><i class="fas fa-camera"></i></button>
+        <input type="file" id="my-profile-photo-input" accept="image/*" hidden onchange="handleMyProfilePhoto(event)">
+      </div>
+      <h2 id="my-profile-name" style="font-family:var(--font-display);font-size:21px;font-weight:700;color:var(--dark);"></h2>
+      <span class="status-pill" style="margin-top:8px;"><i class="fas fa-circle"></i> Online</span>
+      <div style="width:100%;max-width:380px;margin-top:22px;">
+        <div class="settings-card">
+          <div class="profile-field-row"><i class="fas fa-info-circle"></i><div><div class="field-label">About</div><div class="field-value" id="my-profile-bio"></div></div></div>
+          <div class="profile-field-row"><i class="fas fa-phone"></i><div><div class="field-label">Phone</div><div class="field-value" id="my-profile-phone"></div></div></div>
+          <div class="profile-field-row" style="border-bottom:none;"><i class="fas fa-envelope"></i><div><div class="field-label">Email</div><div class="field-value" id="my-profile-email">Not set</div></div></div>
+        </div>
+      </div>
+      <div style="width:100%;max-width:380px;margin-top:14px;">
+        <button class="btn btn-outline on-light" onclick="openPrivacySettings()"><i class="fas fa-shield-alt"></i> Privacy & Notifications</button>
+      </div>
+      <div style="width:100%;max-width:380px;margin-top:12px;">
+        <button class="btn btn-outline on-light" onclick="logout()" style="color:var(--danger);border-color:#FFD6D6;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Profile -->
+  <div id="edit-profile-screen" class="screen">
+    <header class="chat-header-bar">
+      <button class="back-button on-light" style="margin:0;" onclick="navigateTo('my-profile-screen')"><i class="fas fa-arrow-left"></i></button>
+      <h3 style="font-family:var(--font-display);font-size:17px;font-weight:700;">Edit Profile</h3>
+    </header>
+    <div class="auth-container" style="background:var(--gray-100);color:var(--dark);padding-top:26px;">
+      <div class="input-wrapper" style="max-width:380px;"><label class="input-label" style="color:var(--gray-500);">Full Name</label><input type="text" class="input-field" id="edit-name" style="background:var(--white);color:var(--dark);border-color:var(--gray-200);"></div>
+      <div class="input-wrapper" style="max-width:380px;"><label class="input-label" style="color:var(--gray-500);">About</label><input type="text" class="input-field" id="edit-bio" style="background:var(--white);color:var(--dark);border-color:var(--gray-200);"></div>
+      <div class="input-wrapper" style="max-width:380px;"><label class="input-label" style="color:var(--gray-500);">Email</label><input type="email" class="input-field" id="edit-email" style="background:var(--white);color:var(--dark);border-color:var(--gray-200);"></div>
+      <button class="btn btn-primary" onclick="saveEditProfile()"><i class="fas fa-check"></i> Save Changes</button>
+    </div>
+  </div>
+
+  <!-- Privacy Settings -->
+  <div id="privacy-screen" class="screen">
+    <header class="chat-header-bar">
+      <button class="back-button on-light" style="margin:0;" onclick="navigateTo('my-profile-screen')"><i class="fas fa-arrow-left"></i></button>
+      <h3 style="font-family:var(--font-display);font-size:17px;font-weight:700;">Privacy & Notifications</h3>
+    </header>
+    <div class="chat-list-container" style="padding-top:18px;">
+      <div class="section-title">Privacy</div>
+      <div class="settings-section">
+        <div class="settings-card">
+          <div class="settings-row"><div><div class="settings-row-label">Last Seen</div><div class="settings-row-desc">Let contacts see when you were last online</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="priv-lastseen" onchange="updatePrivacy()"><span class="toggle-slider"></span></label></div>
+          <div class="settings-row"><div><div class="settings-row-label">Profile Photo</div><div class="settings-row-desc">Let contacts see your profile photo</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="priv-photo" onchange="updatePrivacy()"><span class="toggle-slider"></span></label></div>
+          <div class="settings-row"><div><div class="settings-row-label">Read Receipts</div><div class="settings-row-desc">Show blue ticks when you've read a message</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="priv-receipts" onchange="updatePrivacy()"><span class="toggle-slider"></span></label></div>
+          <div class="settings-row"><div><div class="settings-row-label">Local-Only Chat Cache</div><div class="settings-row-desc">Store your messages on this device for instant, offline loading</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="priv-localcache" checked onchange="updatePrivacy()"><span class="toggle-slider"></span></label></div>
+        </div>
+      </div>
+      <div class="section-title">Notifications</div>
+      <div class="settings-section">
+        <div class="settings-card">
+          <div class="settings-row"><div><div class="settings-row-label">Push Notifications</div><div class="settings-row-desc" id="notif-status-desc">Get notified about new messages</div></div>
+            <button class="btn btn-primary" id="notif-enable-btn" style="width:auto;padding:9px 16px;font-size:12.5px;" onclick="initPush()">Enable</button></div>
+        </div>
+      </div>
+      <div class="section-title">Data</div>
+      <div class="settings-section">
+        <div class="settings-card">
+          <div class="settings-row" style="cursor:pointer;" onclick="clearLocalCache()"><div><div class="settings-row-label" style="color:var(--danger);">Clear Local Chat Cache</div><div class="settings-row-desc">Removes cached messages from this device only</div></div>
+            <i class="fas fa-chevron-right" style="color:var(--gray-400);"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discover People -->
+  <div id="discover-screen" class="screen">
+    <header class="chat-header-bar">
+      <button class="back-button on-light" style="margin:0;" onclick="closeDiscover()"><i class="fas fa-arrow-left"></i></button>
+      <h3 style="font-family:var(--font-display);font-size:17px;font-weight:700;">Find People</h3>
+    </header>
+    <div style="padding:14px 16px 0;">
+      <input type="text" class="input-field" id="discover-search" placeholder="Search people by name..." style="background:var(--white);color:var(--dark);border-color:var(--gray-200);" oninput="renderDiscoverList()">
+      <p style="font-size:11.5px;color:var(--gray-500);margin-top:8px;padding:0 4px;"><i class="fas fa-lock"></i> Phone numbers stay private until a request is accepted.</p>
+    </div>
+    <div class="chat-list-container" id="discover-list"></div>
+  </div>
+
+  <!-- Notifications -->
+  <div id="notifications-screen" class="screen">
+    <header class="chat-header-bar">
+      <button class="back-button on-light" style="margin:0;" onclick="closeNotifications()"><i class="fas fa-arrow-left"></i></button>
+      <h3 style="font-family:var(--font-display);font-size:17px;font-weight:700;">Notifications</h3>
+    </header>
+    <div class="chat-list-container" id="notifications-list"></div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAJpJYMooqEs0VKT1YZL-nne-cNv4BcSPI",
+  authDomain: "tomini-mart.firebaseapp.com",
+  databaseURL: "https://tomini-mart-default-rtdb.firebaseio.com",
+  projectId: "tomini-mart",
+  storageBucket: "tomini-mart.firebasestorage.app",
+  messagingSenderId: "707213630195",
+  appId: "1:707213630195:web:687916ead8176c12e93586"
+};
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+const storage = firebase.storage();
+
+const AppState = {
+  currentUser: null, currentChat: null, contacts: [], messages: {},
+  otpCode: null, isRecording: false, recordingSeconds: 0, recordingInterval: null,
+  mediaRecorder: null, audioChunks: [], recordingCancelled: false,
+  deferredInstallPrompt: null, currentPlayingAudio: null,
+  privacy: { lastSeen: true, photo: true, receipts: true, localCache: true },
+  allUsers: {}, requestsIncoming: {}, requestsOutgoing: {}, notifications: []
+};
+
+const EMOJIS = ['😀','😂','😍','🥰','😎','🤩','😇','😊','😋','🤔','😴','🥳','😤','😢','😡','🤯','👍','👎','❤️','💔','🔥','⭐','🎉','💯','✅','❌','🙏','💪','🤝','👋','😭','🥺','😏','🤗','🙌','👀','💀','😅','🫶','🎂'];
+
+function navigateTo(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); const t=document.getElementById(id); if(t) t.classList.add('active'); }
+
+function showToast(msg, duration=3000){
+  const c=document.getElementById('toast-container'); const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg; c.appendChild(t); setTimeout(()=>t.remove(), duration);
+}
+
+/* ============ PWA install ============ */
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault(); AppState.deferredInstallPrompt=e;
+  if(!localStorage.getItem('hichat_install_dismissed')) document.getElementById('install-banner')?.classList.add('show');
+});
+function triggerInstall(){
+  if(!AppState.deferredInstallPrompt){ showToast('Use your browser menu → "Add to Home Screen" to install'); return; }
+  AppState.deferredInstallPrompt.prompt();
+  AppState.deferredInstallPrompt.userChoice.then(()=>{ AppState.deferredInstallPrompt=null; document.getElementById('install-banner')?.classList.remove('show'); });
+}
+function dismissInstallBanner(){ document.getElementById('install-banner')?.classList.remove('show'); localStorage.setItem('hichat_install_dismissed','1'); }
+
+let swRegistration = null;
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').then(reg=>{ swRegistration=reg; }).catch(()=>{});
+  });
+}
+
+/* ============ Push notifications ============ */
+function initPush(){
+  if(!('Notification' in window)){ showToast('This browser does not support notifications'); return; }
+  Notification.requestPermission().then(perm=>{
+    updateNotifStatusUI();
+    if(perm==='granted'){ showToast('Notifications enabled 🔔'); }
+    else { showToast('Notifications blocked — enable them in your browser settings'); }
+  });
+}
+function updateNotifStatusUI(){
+  const btn=document.getElementById('notif-enable-btn'); const desc=document.getElementById('notif-status-desc');
+  if(!('Notification' in window)) return;
+  if(Notification.permission==='granted'){ if(btn){btn.textContent='Enabled'; btn.disabled=true; btn.style.opacity='0.6';} if(desc) desc.textContent='You will be notified about new messages, even when the tab is in the background.'; }
+  else if(Notification.permission==='denied'){ if(desc) desc.textContent='Notifications are blocked in your browser settings.'; }
+}
+function notifyNewMessage(senderName, text, chatId){
+  if(!('Notification' in window) || Notification.permission!=='granted') return;
+  if(document.visibilityState==='visible' && AppState.currentChat?.chatId===chatId) return; // already looking at it
+  const title = senderName; const body = text || 'Sent you a message';
+  if(swRegistration){
+    navigator.serviceWorker.controller?.postMessage({ type:'SHOW_NOTIFICATION', title, body, chatId, tag:'hichat-'+chatId });
+    swRegistration.showNotification ? swRegistration.showNotification(title, {body, icon:'icon-192.png', tag:'hichat-'+chatId}) : null;
+  } else {
+    new Notification(title, { body, icon:'icon-192.png' });
+  }
+}
+
+/* ============ Local caching ============ */
+function cacheKey(chatId){ return 'hichat_msgs_' + chatId; }
+function saveMessagesToCache(chatId, msgs){
+  if(!AppState.privacy.localCache) return;
+  try{ localStorage.setItem(cacheKey(chatId), JSON.stringify(msgs)); }catch(e){}
+}
+function loadMessagesFromCache(chatId){
+  try{ const raw=localStorage.getItem(cacheKey(chatId)); return raw? JSON.parse(raw) : []; }catch(e){ return []; }
+}
+function loadPrivacyPrefs(){
+  try{
+    const raw = localStorage.getItem('hichat_privacy');
+    if(raw) AppState.privacy = Object.assign(AppState.privacy, JSON.parse(raw));
+  }catch(e){}
+  const l=document.getElementById('priv-lastseen'), p=document.getElementById('priv-photo'), r=document.getElementById('priv-receipts'), c=document.getElementById('priv-localcache');
+  if(l) l.checked=AppState.privacy.lastSeen; if(p) p.checked=AppState.privacy.photo; if(r) r.checked=AppState.privacy.receipts; if(c) c.checked=AppState.privacy.localCache;
+}
+function updatePrivacy(){
+  AppState.privacy = {
+    lastSeen: document.getElementById('priv-lastseen').checked,
+    photo: document.getElementById('priv-photo').checked,
+    receipts: document.getElementById('priv-receipts').checked,
+    localCache: document.getElementById('priv-localcache').checked
+  };
+  localStorage.setItem('hichat_privacy', JSON.stringify(AppState.privacy));
+  showToast('Privacy settings updated');
+}
+function clearLocalCache(){
+  if(!confirm('Clear all locally cached messages on this device?')) return;
+  Object.keys(localStorage).filter(k=>k.startsWith('hichat_msgs_')).forEach(k=>localStorage.removeItem(k));
+  showToast('Local cache cleared 🧹');
+}
+
+/* ============ Auth ============ */
+function getFullPhone(countryId, phoneId){ const code=document.getElementById(countryId).value; const num=document.getElementById(phoneId).value.replace(/\s/g,''); return code+num; }
+
+function initSplash(){
+  const saved=localStorage.getItem('hichat_user');
+  if(saved){ AppState.currentUser=JSON.parse(saved); navigateTo('main-screen'); initMainApp(); }
+  else navigateTo('welcome-screen');
+}
+
+function handlePhoneLogin(){
+  const phone=getFullPhone('country-code','login-phone');
+  if(!document.getElementById('login-phone').value.trim()){ showToast('Please enter your phone number'); return; }
+  database.ref('users').orderByChild('phone').equalTo(phone).once('value').then(snap=>{
+    if(snap.exists()){ const user=Object.values(snap.val())[0]; sendOTP(phone,user); }
+    else showToast('Account not found. Please sign up.');
+  }).catch(()=> sendOTP(phone,null));
+}
+
+function handleSignup(){
+  const name=document.getElementById('signup-name').value.trim();
+  const phone=getFullPhone('signup-country-code','signup-phone');
+  if(!name || !document.getElementById('signup-phone').value.trim()){ showToast('Please fill all fields'); return; }
+  database.ref('users').orderByChild('phone').equalTo(phone).once('value').then(snap=>{
+    if(snap.exists()){ showToast('Phone already registered. Login instead.'); return; }
+    const user={ id:'user_'+Date.now(), name, phone, avatar:'', bio:'Hey there!', email:'', status:'online' };
+    database.ref('users/'+user.id).set(user);
+    sendOTP(phone,user);
+  }).catch(()=>{
+    const user={ id:'user_'+Date.now(), name, phone, avatar:'', bio:'Hey there!', email:'', status:'online' };
+    sendOTP(phone,user);
+  });
+}
+
+function sendOTP(phone,userData){
+  const otp=Math.floor(100000+Math.random()*900000).toString();
+  AppState.otpCode=otp; AppState.tempUserData=userData || {phone,name:''};
+  database.ref('otps/'+phone).set({code:otp, expiresAt:Date.now()+300000});
+  document.getElementById('otp-message').textContent=`Code sent to ${phone}`;
+  navigateTo('otp-screen');
+  document.querySelectorAll('.otp-box').forEach(b=>b.value='');
+  document.querySelector('.otp-box').focus();
+  showToast(`[Testing only] Your code: ${otp}`, 6000);
+}
+
+function resendOTP(){ const phone=AppState.tempUserData?.phone || getFullPhone('country-code','login-phone'); sendOTP(phone, AppState.tempUserData); showToast('Code resent'); }
+
+function verifyOTP(){
+  let code=''; document.querySelectorAll('.otp-box').forEach(b=>code+=b.value);
+  if(code.length<6){ showToast('Enter complete code'); return; }
+  if(code===AppState.otpCode){
+    const user=AppState.tempUserData;
+    if(user && user.name){
+      AppState.currentUser=user;
+      localStorage.setItem('hichat_user', JSON.stringify(user)); // persists login: one-time OTP per device
+      database.ref('users/'+user.id).update({status:'online'});
+      navigateTo('main-screen'); initMainApp();
+      showToast(`Welcome back, ${user.name}!`);
+    } else {
+      AppState.currentUser={ id:'user_'+Date.now(), phone:AppState.tempUserData?.phone||'', name:'', avatar:'', bio:'Hey there!', email:'', status:'online' };
+      navigateTo('profile-screen');
+    }
+  } else showToast('Invalid code');
+}
+
+function handleProfilePhoto(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{ document.getElementById('photo-preview').innerHTML=`<img src="${ev.target.result}" alt="">`; AppState.currentUser.avatar=ev.target.result; };
+  reader.readAsDataURL(file);
+}
+
+function handleProfileSetup(){
+  const name=document.getElementById('profile-fullname').value.trim();
+  const bio=document.getElementById('profile-bio').value.trim();
+  const email=document.getElementById('profile-email').value.trim();
+  if(!name){ showToast('Enter your name'); return; }
+  AppState.currentUser.name=name; AppState.currentUser.bio=bio||'Hey there!'; AppState.currentUser.email=email||'';
+  localStorage.setItem('hichat_user', JSON.stringify(AppState.currentUser));
+  database.ref('users/'+AppState.currentUser.id).set(AppState.currentUser);
+  navigateTo('main-screen'); initMainApp();
+  showToast(`Welcome, ${name}! 🎉`);
+}
+
+/* ============ Main app ============ */
+function initMainApp(){
+  loadPrivacyPrefs();
+  updateMyProfile();
+  updateNotifStatusUI();
+  loadContacts();
+  setupListeners();
+  setupPresence();
+  listenRequests();
+  listenNotifications();
+  if(!localStorage.getItem('hichat_install_dismissed') && AppState.deferredInstallPrompt) document.getElementById('install-banner')?.classList.add('show');
+}
+
+function setupPresence(){
+  const uid=AppState.currentUser?.id; if(!uid) return;
+  const userRef = database.ref('users/'+uid);
+  const connectedRef = database.ref('.info/connected');
+  connectedRef.on('value', snap=>{
+    if(snap.val()===true){
+      userRef.onDisconnect().update({status:'offline', lastSeen:firebase.database.ServerValue.TIMESTAMP});
+      userRef.update({status:'online'});
+    }
+  });
+}
+
+function updateMyProfile(){
+  const u=AppState.currentUser; if(!u) return;
+  const avatarUrl = u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name||'You')}&background=7C6FFF&color=fff&size=200`;
+  document.getElementById('my-profile-img').src=avatarUrl;
+  document.getElementById('my-profile-name').textContent=u.name;
+  document.getElementById('my-profile-bio').textContent=u.bio||'Hey there!';
+  document.getElementById('my-profile-phone').textContent=u.phone;
+  document.getElementById('my-profile-email').textContent=u.email||'Not set';
+}
+
+function openEditProfile(){
+  const u=AppState.currentUser;
+  document.getElementById('edit-name').value=u.name||'';
+  document.getElementById('edit-bio').value=u.bio||'';
+  document.getElementById('edit-email').value=u.email||'';
+  navigateTo('edit-profile-screen');
+}
+function saveEditProfile(){
+  const name=document.getElementById('edit-name').value.trim();
+  if(!name){ showToast('Name cannot be empty'); return; }
+  AppState.currentUser.name=name;
+  AppState.currentUser.bio=document.getElementById('edit-bio').value.trim()||'Hey there!';
+  AppState.currentUser.email=document.getElementById('edit-email').value.trim();
+  localStorage.setItem('hichat_user', JSON.stringify(AppState.currentUser));
+  database.ref('users/'+AppState.currentUser.id).update({name:AppState.currentUser.name, bio:AppState.currentUser.bio, email:AppState.currentUser.email});
+  updateMyProfile();
+  navigateTo('my-profile-screen');
+  showToast('Profile updated ✅');
+}
+function handleMyProfilePhoto(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    AppState.currentUser.avatar=ev.target.result;
+    localStorage.setItem('hichat_user', JSON.stringify(AppState.currentUser));
+    database.ref('users/'+AppState.currentUser.id).update({avatar:ev.target.result});
+    updateMyProfile();
+    showToast('Profile photo updated 📷');
+  };
+  reader.readAsDataURL(file);
+}
+function openPrivacySettings(){ loadPrivacyPrefs(); updateNotifStatusUI(); navigateTo('privacy-screen'); }
+
+function loadContacts(){
+  const uid=AppState.currentUser?.id; if(!uid) return;
+  database.ref('contacts/'+uid).on('value', snap=>{
+    AppState.contacts = snap.val() ? Object.values(snap.val()) : [];
+    renderChatList();
+  });
+  // keep contact presence fresh, and keep the full directory for Discover
+  database.ref('users').on('value', snap=>{
+    const users = snap.val() || {};
+    AppState.allUsers = users;
+    AppState.contacts = AppState.contacts.map(c => users[c.id] ? {...c, ...users[c.id]} : c);
+    renderChatList();
+    renderDiscoverList();
+    if(AppState.currentChat){
+      const updated = users[AppState.currentChat.id];
+      if(updated){
+        document.getElementById('chat-status').textContent = updated.status==='online' ? 'Online' : formatLastSeen(updated.lastSeen);
+        document.getElementById('chat-status').className = 'chat-header-status ' + (updated.status==='online' ? '' : 'offline');
+      }
+    }
+  });
+}
+function formatLastSeen(ts){ if(!ts) return 'Offline'; return 'Last seen ' + formatTime(ts); }
+
+function setupListeners(){
+  const uid=AppState.currentUser?.id; if(!uid) return;
+  database.ref('messages').on('value', snap=>{
+    const all = snap.val() || {};
+    Object.entries(all).forEach(([chatId, msgs])=>{
+      const [u1,u2]=chatId.split('::');
+      if(u1===uid || u2===uid){
+        const prevCount = (AppState.messages[chatId]||[]).length;
+        const list = Object.values(msgs).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
+        AppState.messages[chatId]=list;
+        saveMessagesToCache(chatId, list);
+        // notify on genuinely new incoming message
+        if(list.length > prevCount){
+          const last = list[list.length-1];
+          if(last.sender !== uid){
+            const contact = AppState.contacts.find(c=>c.id===last.sender);
+            const preview = last.text || (last.type==='image'?'📷 Photo':last.type==='voice'?'🎤 Voice note':'');
+            notifyNewMessage(contact?.name || 'New message', preview, chatId);
+            database.ref('notifications/'+uid+'/msg_'+last.id).set({ type:'message', title:contact?.name||'New message', body:preview, chatId, fromId:last.sender, timestamp:Date.now(), read: AppState.currentChat?.chatId===chatId });
+            if(AppState.currentChat?.chatId===chatId) markMessagesSeen(chatId);
+          }
+        }
+      }
+    });
+    renderChatList();
+    if(AppState.currentChat?.chatId) renderMessages(AppState.currentChat.chatId);
+  });
+}
+
+function getChatId(a,b){ return [a,b].sort().join('::'); } // '::' can't collide with ids like "user_169..." which already contain "_"
+
+function markMessagesSeen(chatId){
+  const uid=AppState.currentUser.id;
+  const msgs=AppState.messages[chatId]||[];
+  msgs.forEach(m=>{
+    if(m.sender!==uid && !m.seen){
+      database.ref('messages/'+chatId+'/'+m.id).update({seen:true, delivered:true});
+    }
+  });
+}
+
+function renderChatList(){
+  const container=document.getElementById('chat-list'); if(!container) return;
+  container.innerHTML='';
+  if(!AppState.contacts.length){
+    container.innerHTML=`<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-comments"></i></div><h3>No Chats Yet</h3><p>Tap + to add contacts and start chatting</p></div>`;
+    return;
+  }
+  AppState.contacts.forEach(contact=>{
+    const chatId=getChatId(AppState.currentUser.id, contact.id);
+    const msgs=AppState.messages[chatId] || loadMessagesFromCache(chatId);
+    const last=msgs[msgs.length-1];
+    const unread = msgs.filter(m=>m.sender===contact.id && !m.seen).length;
+    const card=document.createElement('div');
+    card.className='chat-card';
+    card.onclick=()=>openChat(contact, chatId);
+    const avatarUrl = contact.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(contact.name)}&background=7C6FFF&color=fff&size=100`;
+    let preview = 'Tap to chat';
+    if(last){ preview = last.type==='image' ? '📷 Photo' : last.type==='voice' ? '🎤 Voice note' : escapeHtml(last.text||''); }
+    card.innerHTML=`
+      <div class="chat-avatar-wrapper">
+        <img class="chat-avatar-img" src="${avatarUrl}" alt="">
+        <div class="online-dot ${contact.status==='online'?'':'offline'}"></div>
+      </div>
+      <div class="chat-card-info">
+        <div class="chat-card-name"><span>${escapeHtml(contact.name)}</span><span class="chat-card-time">${last?formatTime(last.timestamp):''}</span></div>
+        <div class="chat-card-preview"><span>${preview}</span>${unread?`<span class="unread-count">${unread}</span>`:''}</div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+function openChat(contact, chatId){
+  AppState.currentChat={...contact, chatId};
+  navigateTo('chat-screen');
+  document.getElementById('chat-username').textContent=contact.name;
+  document.getElementById('chat-avatar').src=contact.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(contact.name)}&background=7C6FFF&color=fff&size=100`;
+  document.getElementById('chat-status').textContent=contact.status==='online' ? 'Online' : formatLastSeen(contact.lastSeen);
+  document.getElementById('chat-status').className='chat-header-status ' + (contact.status==='online'?'':'offline');
+  // instant load from local cache, then live data will refresh it
+  if(!AppState.messages[chatId]) AppState.messages[chatId]=loadMessagesFromCache(chatId);
+  renderMessages(chatId);
+  markMessagesSeen(chatId);
+}
+function closeChat(){ AppState.currentChat=null; navigateTo('main-screen'); }
+function openContactInfo(){ showToast(AppState.currentChat?.bio || 'Hey there!'); }
+
+function renderMessages(chatId){
+  const container=document.getElementById('chat-messages'); if(!container) return;
+  container.innerHTML='';
+  const msgs=AppState.messages[chatId] || [];
+  if(!msgs.length){
+    container.innerHTML=`<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-comment-dots"></i></div><p>Say hello! 👋</p></div>`;
+    return;
+  }
+  let lastDate='';
+  msgs.forEach(msg=>{
+    const d=new Date(msg.timestamp).toDateString();
+    if(d!==lastDate){ container.innerHTML+=`<div class="date-divider"><span>${formatDate(msg.timestamp)}</span></div>`; lastDate=d; }
+    const isSent = msg.sender===AppState.currentUser.id;
+    let statusIcon='<i class="fas fa-check"></i>';
+    let statusClass='sent-status';
+    if(msg.seen && AppState.privacy.receipts){ statusIcon='<i class="fas fa-check-double"></i>'; statusClass='read'; }
+    else if(msg.delivered){ statusIcon='<i class="fas fa-check-double"></i>'; statusClass='delivered'; }
+    const div=document.createElement('div');
+    div.className=`message-bubble ${isSent?'sent':'received'}`;
+    let inner='';
+    if(msg.type==='image'){ inner+=`<div class="message-image"><img src="${msg.content}" onclick="viewImage('${msg.id}')"></div>`; }
+    if(msg.type==='voice'){
+      inner+=`<div class="message-voice">
+        <button class="voice-play" onclick="playVoiceNote('${msg.id}', this)"><i class="fas fa-play"></i></button>
+        <div class="voice-waveform">${'<div class="voice-bar"></div>'.repeat(8)}</div>
+        <span style="font-size:11px;margin-left:4px;">${msg.duration||'0:15'}</span>
+      </div>`;
+    }
+    if(msg.text) inner+=`<div>${escapeHtml(msg.text)}</div>`;
+    inner+=`<div class="message-time-row"><span>${formatTime(msg.timestamp)}</span>${isSent?`<span class="message-status ${statusClass}">${statusIcon}</span>`:''}</div>`;
+    div.innerHTML=inner;
+    div.dataset.msgId=msg.id;
+    div.dataset.audio = msg.type==='voice' ? (msg.content||'') : '';
+    container.appendChild(div);
+  });
+  setTimeout(()=>container.scrollTop=container.scrollHeight, 80);
+}
+
+function playVoiceNote(msgId, btn){
+  const bubble = btn.closest('.message-bubble');
+  const src = bubble?.dataset.audio;
+  if(!src){ showToast('Voice note unavailable'); return; }
+  if(AppState.currentPlayingAudio){ AppState.currentPlayingAudio.pause(); AppState.currentPlayingAudio=null; }
+  const audio = new Audio(src);
+  AppState.currentPlayingAudio = audio;
+  const icon = btn.querySelector('i');
+  icon.className='fas fa-pause';
+  bubble.querySelectorAll('.voice-bar').forEach(b=>b.classList.add('playing'));
+  audio.play().catch(()=>showToast('Could not play voice note'));
+  audio.onended = ()=>{ icon.className='fas fa-play'; bubble.querySelectorAll('.voice-bar').forEach(b=>b.classList.remove('playing')); };
+}
+
+function sendMessage(){
+  const input=document.getElementById('message-input');
+  const text=input.value.trim();
+  if(!text || !AppState.currentChat) return;
+  const msg={ id:'msg_'+Date.now(), text, sender:AppState.currentUser.id, timestamp:Date.now(), type:'text', delivered:true, seen:false };
+  database.ref('messages/'+AppState.currentChat.chatId+'/'+msg.id).set(msg);
+  input.value='';
+}
+
+function handleMessageKeypress(e){ if(e.key==='Enter') sendMessage(); }
+function handleTyping(){ /* hook for real typing-indicator sync if backend supports it */ }
+
+function toggleAttachmentSheet(){ document.getElementById('attachment-sheet').classList.toggle('active'); document.getElementById('emoji-picker').classList.remove('active'); }
+function toggleEmojiPicker(){
+  const picker=document.getElementById('emoji-picker');
+  if(!picker.classList.contains('active')){ document.getElementById('emoji-grid').innerHTML=EMOJIS.map(e=>`<button class="emoji-item" onclick="insertEmoji('${e}')">${e}</button>`).join(''); }
+  picker.classList.toggle('active'); document.getElementById('attachment-sheet').classList.remove('active');
+}
+function insertEmoji(emoji){ const input=document.getElementById('message-input'); input.value+=emoji; input.focus(); }
+
+function selectImage(){ document.getElementById('image-input').click(); document.getElementById('attachment-sheet').classList.remove('active'); }
+function handleImageSelect(e){
+  const file=e.target.files[0]; if(!file || !AppState.currentChat) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const msg={ id:'msg_'+Date.now(), content:ev.target.result, sender:AppState.currentUser.id, timestamp:Date.now(), type:'image', delivered:true, seen:false };
+    database.ref('messages/'+AppState.currentChat.chatId+'/'+msg.id).set(msg);
+  };
+  reader.readAsDataURL(file);
+}
+function selectDocument(){ document.getElementById('document-input').click(); document.getElementById('attachment-sheet').classList.remove('active'); }
+function handleDocumentSelect(e){ const file=e.target.files[0]; if(file) showToast(`Document: ${file.name}`); }
+function openCamera(){ showToast('Camera capture coming soon! 📸'); }
+function shareLocation(){ showToast('Location shared! 📍'); }
+function startAudioCall(){ showToast('Calling... 📞'); }
+function startVideoCall(){ showToast('Video call starting... 🎥'); }
+
+/* ============ Real voice recording ============ */
+async function startVoiceRecording(e){
+  if(e) e.preventDefault();
+  if(AppState.isRecording) return;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ showToast('Voice recording is not supported in this browser'); return; }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    AppState.audioChunks=[]; AppState.recordingCancelled=false;
+    const recorder = new MediaRecorder(stream);
+    AppState.mediaRecorder = recorder;
+    recorder.ondataavailable = ev => { if(ev.data.size>0) AppState.audioChunks.push(ev.data); };
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t=>t.stop());
+      if(AppState.recordingCancelled) return;
+      const blob = new Blob(AppState.audioChunks, {type:'audio/webm'});
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const dur = Math.floor(AppState.recordingSeconds/60)+':'+(AppState.recordingSeconds%60).toString().padStart(2,'0');
+        const msg={ id:'msg_'+Date.now(), content:ev.target.result, sender:AppState.currentUser.id, timestamp:Date.now(), type:'voice', duration:dur, delivered:true, seen:false };
+        database.ref('messages/'+AppState.currentChat.chatId+'/'+msg.id).set(msg);
+      };
+      reader.readAsDataURL(blob);
+    };
+    recorder.start();
+    AppState.isRecording=true; AppState.recordingSeconds=0;
+    document.getElementById('recording-overlay').classList.add('active');
+    document.getElementById('mic-btn').classList.add('recording');
+    AppState.recordingInterval = setInterval(()=>{
+      AppState.recordingSeconds++;
+      const m=Math.floor(AppState.recordingSeconds/60).toString().padStart(2,'0');
+      const s=(AppState.recordingSeconds%60).toString().padStart(2,'0');
+      document.getElementById('recording-time').textContent=m+':'+s;
+    },1000);
+  }catch(err){ showToast('Microphone access denied'); }
+}
+function stopVoiceRecording(e){
+  if(e) e.preventDefault();
+  if(!AppState.isRecording) return;
+  AppState.isRecording=false;
+  clearInterval(AppState.recordingInterval);
+  document.getElementById('recording-overlay').classList.remove('active');
+  document.getElementById('mic-btn').classList.remove('recording');
+  document.getElementById('recording-time').textContent='00:00';
+  if(AppState.mediaRecorder && AppState.mediaRecorder.state!=='inactive') AppState.mediaRecorder.stop();
+}
+function cancelVoiceRecording(){
+  AppState.recordingCancelled=true;
+  stopVoiceRecording();
+  showToast('Recording cancelled');
+}
+
+function viewImage(msgId){
+  const bubble = document.querySelector(`[data-msg-id="${msgId}"] img`);
+  if(!bubble) return;
+  const win=window.open('','_blank');
+  win.document.write(`<img src="${bubble.src}" style="max-width:100%;max-height:100vh;">`);
+}
+
+/* ============ Contacts ============ */
+function openContacts(){ navigateTo('contacts-screen'); renderContactsList(); }
+function closeContacts(){ navigateTo('main-screen'); }
+function renderContactsList(){
+  const list=document.getElementById('contacts-list'); if(!list) return;
+  list.innerHTML='';
+  if(!AppState.contacts.length){
+    list.innerHTML=`<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-user-plus"></i></div><h3>No Friends Yet</h3><p>Tap "Find People" to send friend requests</p></div>`;
+    return;
+  }
+  AppState.contacts.forEach(c=>{
+    const item=document.createElement('div');
+    item.className='chat-card';
+    item.onclick=()=>{ closeContacts(); openChat(c, getChatId(AppState.currentUser.id, c.id)); };
+    const avatarUrl = c.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=7C6FFF&color=fff&size=100`;
+    item.innerHTML=`<div class="chat-avatar-wrapper"><img class="chat-avatar-img" src="${avatarUrl}" alt=""></div>
+      <div class="chat-card-info"><div class="chat-card-name"><span>${escapeHtml(c.name)}</span></div><div class="chat-card-preview">${c.phone}</div></div>`;
+    list.appendChild(item);
+  });
+}
+/* ============ Friend requests & Discover ============ */
+// Requests are keyed "fromId::toId" (safe delimiter, matches getChatId). Each request
+// doubles as its own notification key, so accepting/declining/cancelling can address
+// the matching notification directly without a separate lookup.
+function listenRequests(){
+  const uid=AppState.currentUser?.id; if(!uid) return;
+  database.ref('requests').on('value', snap=>{
+    const all = snap.val() || {};
+    AppState.requestsIncoming = {}; AppState.requestsOutgoing = {};
+    Object.values(all).forEach(r=>{
+      if(!r || r.status!=='pending') return;
+      if(r.to===uid) AppState.requestsIncoming[r.from]=r;
+      if(r.from===uid) AppState.requestsOutgoing[r.to]=r;
+    });
+    renderDiscoverList();
+  });
+}
+
+function listenNotifications(){
+  const uid=AppState.currentUser?.id; if(!uid) return;
+  database.ref('notifications/'+uid).on('value', snap=>{
+    const all = snap.val() || {};
+    AppState.notifications = Object.entries(all).map(([id,n])=>({id, ...n})).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+    renderNotifications();
+    updateNotifBadge();
+  });
+}
+
+function updateNotifBadge(){
+  const badge=document.getElementById('notif-badge'); if(!badge) return;
+  const unread = AppState.notifications.filter(n=>!n.read).length;
+  if(unread>0){ badge.textContent = unread>99?'99+':unread; badge.style.display='flex'; }
+  else badge.style.display='none';
+}
+
+function openDiscover(){ navigateTo('discover-screen'); renderDiscoverList(); }
+function closeDiscover(){ navigateTo('main-screen'); }
+
+function renderDiscoverList(){
+  const list=document.getElementById('discover-list'); if(!list) return;
+  const uid=AppState.currentUser?.id; if(!uid) return;
+  const search=(document.getElementById('discover-search')?.value||'').toLowerCase().trim();
+  const people = Object.values(AppState.allUsers||{}).filter(u=>u.id!==uid && (!search || (u.name||'').toLowerCase().includes(search)));
+  list.innerHTML='';
+  if(!people.length){
+    list.innerHTML=`<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-users"></i></div><h3>No One Found</h3><p>${search?'No people match your search':'No other Hichat users yet — invite your friends!'}</p></div>`;
+    return;
+  }
+  people.forEach(u=>{
+    const isFriend = AppState.contacts.some(c=>c.id===u.id);
+    const isOutgoing = !!AppState.requestsOutgoing[u.id];
+    const isIncoming = !!AppState.requestsIncoming[u.id];
+    const avatarUrl = u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=7C6FFF&color=fff&size=100`;
+    const card=document.createElement('div');
+    card.className='discover-card';
+    let actionHtml;
+    if(isFriend) actionHtml = `<button class="req-btn friends" onclick="openChatFromDiscover('${u.id}')"><i class="fas fa-comment"></i> Message</button>`;
+    else if(isIncoming) actionHtml = `<div class="req-actions"><button class="req-btn accept" onclick="acceptFriendRequest('${u.id}')">Accept</button><button class="req-btn decline" onclick="declineFriendRequest('${u.id}')">Decline</button></div>`;
+    else if(isOutgoing) actionHtml = `<button class="req-btn pending" onclick="cancelFriendRequest('${u.id}')">Requested ✕</button>`;
+    else actionHtml = `<button class="req-btn add" onclick="sendFriendRequest('${u.id}')"><i class="fas fa-user-plus"></i> Add</button>`;
+    card.innerHTML = `
+      <div class="chat-avatar-wrapper"><img class="chat-avatar-img" src="${avatarUrl}" alt=""></div>
+      <div class="discover-card-info"><div class="discover-card-name">${escapeHtml(u.name||'')}</div><div class="discover-card-bio">${escapeHtml(u.bio||'Hey there!')}</div></div>
+      ${actionHtml}`;
+    list.appendChild(card);
+  });
+}
+
+function sendFriendRequest(toId){
+  const me=AppState.currentUser; const reqId=me.id+'::'+toId;
+  database.ref('requests/'+reqId).set({ from:me.id, to:toId, status:'pending', timestamp:Date.now() });
+  database.ref('notifications/'+toId+'/'+reqId).set({ type:'request', title:(me.name||'Someone')+' sent you a friend request', fromId:me.id, timestamp:Date.now(), read:false });
+  showToast('Friend request sent ✅');
+}
+function cancelFriendRequest(toId){
+  const reqId=AppState.currentUser.id+'::'+toId;
+  database.ref('requests/'+reqId).remove();
+  database.ref('notifications/'+toId+'/'+reqId).remove();
+  showToast('Request cancelled');
+}
+function acceptFriendRequest(fromId){
+  const uid=AppState.currentUser.id; const reqId=fromId+'::'+uid;
+  const fromUser = AppState.allUsers[fromId] || {id:fromId, name:'Hichat User'};
+  const me = AppState.currentUser;
+  database.ref('requests/'+reqId).update({status:'accepted'});
+  database.ref('contacts/'+uid+'/'+fromId).set(fromUser);
+  database.ref('contacts/'+fromId+'/'+uid).set({ id:uid, name:me.name, phone:me.phone, avatar:me.avatar||'', bio:me.bio||'', status:me.status||'online' });
+  database.ref('notifications/'+uid+'/'+reqId).remove();
+  database.ref('notifications/'+fromId+'/'+reqId+'_accepted').set({ type:'accepted', title:(me.name||'Someone')+' accepted your friend request', fromId:uid, timestamp:Date.now(), read:false });
+  showToast('You are now friends 🎉');
+}
+function declineFriendRequest(fromId){
+  const uid=AppState.currentUser.id; const reqId=fromId+'::'+uid;
+  database.ref('requests/'+reqId).remove();
+  database.ref('notifications/'+uid+'/'+reqId).remove();
+  showToast('Request declined');
+}
+function openChatFromDiscover(uid){
+  const contact = AppState.contacts.find(c=>c.id===uid);
+  if(!contact){ showToast('Still finishing up — try again in a moment'); return; }
+  closeDiscover();
+  openChat(contact, getChatId(AppState.currentUser.id, uid));
+}
+
+/* ============ Notifications screen ============ */
+function openNotifications(){ navigateTo('notifications-screen'); renderNotifications(); markAllNotificationsSeenSoon(); }
+function closeNotifications(){ navigateTo('main-screen'); }
+function markAllNotificationsSeenSoon(){
+  const uid=AppState.currentUser?.id; if(!uid) return;
+  setTimeout(()=>{
+    AppState.notifications.filter(n=>!n.read && n.type!=='request').forEach(n=>{
+      database.ref('notifications/'+uid+'/'+n.id).update({read:true});
+    });
+  }, 1200);
+}
+function renderNotifications(){
+  const list=document.getElementById('notifications-list'); if(!list) return;
+  list.innerHTML='';
+  if(!AppState.notifications.length){
+    list.innerHTML=`<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-bell"></i></div><h3>No Notifications</h3><p>Friend requests and new messages will show up here</p></div>`;
+    return;
+  }
+  AppState.notifications.forEach(n=>{
+    const item=document.createElement('div');
+    item.className='notif-item'+(n.read?'':' unread');
+    const iconClass = n.type==='request'?'request':n.type==='accepted'?'accepted':'message';
+    const icon = n.type==='request'?'fa-user-plus':n.type==='accepted'?'fa-user-check':'fa-comment-dots';
+    let actionsHtml='';
+    if(n.type==='request'){
+      actionsHtml = `<div class="req-actions" style="margin-top:8px;"><button class="req-btn accept" onclick="acceptFriendRequest('${n.fromId}')">Accept</button><button class="req-btn decline" onclick="declineFriendRequest('${n.fromId}')">Decline</button></div>`;
+    }
+    item.innerHTML = `
+      <div class="notif-icon ${iconClass}"><i class="fas ${icon}"></i></div>
+      <div class="notif-body">
+        <div class="notif-title">${escapeHtml(n.title||'')}</div>
+        ${n.body?`<div class="notif-desc">${escapeHtml(n.body)}</div>`:''}
+        <div class="notif-time">${formatTime(n.timestamp)}</div>
+        ${actionsHtml}
+      </div>
+      ${!n.read?'<div class="notif-dot"></div>':''}`;
+    if(n.type==='message'){
+      item.style.cursor='pointer';
+      item.onclick=()=>{
+        const contact = AppState.contacts.find(c=>c.id===n.fromId);
+        if(contact){ closeNotifications(); openChat(contact, n.chatId); }
+      };
+    }
+    list.appendChild(item);
+  });
+}
+
+/* ============ Profile / nav ============ */
+function openProfile(){ navigateTo('my-profile-screen'); updateMyProfile(); }
+function closeMyProfile(){ navigateTo('main-screen'); }
+function logout(){
+  if(confirm('Logout? You will need to verify your phone again to sign back in.')){
+    database.ref('users/'+AppState.currentUser.id).update({status:'offline', lastSeen:firebase.database.ServerValue.TIMESTAMP});
+    localStorage.removeItem('hichat_user');
+    AppState.currentUser=null;
+    navigateTo('welcome-screen');
+  }
+}
+function openSearch(){ showToast('Search feature coming soon! 🔍'); }
+function switchTab(tab){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const items=document.querySelectorAll('.nav-item');
+  if(tab==='chats'){ items[0].classList.add('active'); }
+  else if(tab==='contacts'){ items[1].classList.add('active'); openContacts(); return; }
+  else if(tab==='profile'){ items[2].classList.add('active'); openProfile(); return; }
+}
+
+/* ============ Helpers ============ */
+function escapeHtml(t){ const d=document.createElement('div'); d.textContent=t||''; return d.innerHTML; }
+function formatTime(ts){
+  if(!ts) return '';
+  const diff=Date.now()-ts;
+  if(diff<60000) return 'now';
+  if(diff<3600000) return Math.floor(diff/60000)+'m';
+  if(diff<86400000) return Math.floor(diff/3600000)+'h';
+  return new Date(ts).toLocaleDateString();
+}
+function formatDate(ts){
+  if(!ts) return '';
+  const d=new Date(ts), now=new Date();
+  if(d.toDateString()===now.toDateString()) return 'Today';
+  const y=new Date(now); y.setDate(y.getDate()-1);
+  if(d.toDateString()===y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  initSplash();
+  document.querySelectorAll('.otp-box').forEach((box,i)=>{
+    box.addEventListener('input', e=>{ if(e.target.value && i<5) document.querySelectorAll('.otp-box')[i+1].focus(); });
+    box.addEventListener('keydown', e=>{ if(e.key==='Backspace' && !e.target.value && i>0) document.querySelectorAll('.otp-box')[i-1].focus(); });
+  });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ document.getElementById('attachment-sheet').classList.remove('active'); document.getElementById('emoji-picker').classList.remove('active'); } });
+});
+
+window.addEventListener('beforeunload', ()=>{ if(AppState.currentUser) database.ref('users/'+AppState.currentUser.id).update({status:'offline', lastSeen:firebase.database.ServerValue.TIMESTAMP}); });
+
+console.log('✨ Hichat — redesigned, with voice notes, privacy controls & PWA install ready!');
+</script>
+</body>
+</html>
